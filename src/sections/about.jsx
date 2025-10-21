@@ -1,80 +1,335 @@
-import { me } from "../assets/images";
+import React, { useEffect, useRef, useState } from 'react';
+// IMPORT FIXED: Inaasahan kong kasama ang mga files na ito sa TeamSection,
+// pero since di sila ginagamit sa TeamCard, iniwan ko lang ang import.
+// import CommunityHubMockup from '../assets/images/mobile-mockup-1.png'; 
+// import NewsFeedMockup from '../assets/images/mobile-mockup-2.png';
 
-const About = () => {
-  return (
-    <section 
-      id="about-us"
-      className="w-full relative flex max-xl:flex-col-reverse gap-2 lg:gap-10 max-container scroll-mt-20 pt-20 pb-20 z-0 overflow-x-hidden;">
-      
-      {/* Left Section (Text) */}
-      <div className="flex-1 flex flex-col justify-start z-10">
-<h1
-  className="
-    font-humane capitalize lg:text-8xl 
-    text-[30px] sm:top-16 lg:absolute lg:top-20
-    md:absolute md:top-40 md:text-[60px] font-bold text-center
-    max-sm:absolute max-sm:top-0 max-sm:left-10 max-sm:-translate-x-1/2 max-sm:z-20
-  "
->
-  Hel<span className="text-coral-yellow">lo!</span>
-</h1>
- 
+// --------------------------------------------------------
+// ✨ I-IMPORT ang LAHAT ng Team Member Images DITO ✨
+// (Kailangan mong kumpirmahin ang tamang paths at filenames)
+import josh2Img from '../assets/images/josh2.jpg';
+import dindoImg from '../assets/images/dindo.jpg';
+import cabandaImg from '../assets/images/cabanda.jpg';
+import reymarkImg from '../assets/images/reymark.png';
+// --------------------------------------------------------
 
-        {/* Large "ABOUT ME" Text (Fixed for Small Screens) */}
-        <div className="absolute max-sm:relative flex justify-center items-center -z-10 w-full">
-  <h1 className="font-palanquin lg:text-[290px] text-8xl md:text-[200px] 
-                 lg:bottom-4 bottom-36 md:bottom-32 absolute lg:relative 
-                 font-bold text-lightGray opacity-10 pointer-events-none 
-                 leading-none text-center md:left-1/2 md:-translate-x-1/2">
-    ABOUT ME
-  </h1>
-</div>
+const teamMembers = [
+    // TINAMAAN: Pinalitan ang imgSrc string path ng imported variable
+    { name: "MEREDORES", role: "Developer Team", imgSrc: josh2Img, group: "dev" },
+    { name: "MURING", role: "Developer Team", imgSrc: dindoImg, group: "dev" },
+    { name: "CABANDA", role: "Research Team", imgSrc: cabandaImg, group: "research" },
+    { name: "HINTAPAN", role: "Research Team", imgSrc: reymarkImg, group: "research" },
+];
+
+// Animation Components (Walang pinakialaman dito)
+// ... SlideUp, FadeIn, StaggerItem definitions ...
+const SlideUp = ({ children, delay = 0, className = "", shouldAnimate }) => (
+    <div 
+        className={`transform translate-y-8 transition-all duration-700 ease-out ${className} ${
+            shouldAnimate ? 'opacity-0' : 'opacity-100 translate-y-0'
+        }`}
+        style={{
+            animation: shouldAnimate ? `slideUp 0.7s ease-out ${delay}ms forwards` : 'none'
+        }}
+    >
+        {children}
+    </div>
+);
+
+const FadeIn = ({ children, delay = 0, className = "", shouldAnimate }) => (
+    <div 
+        className={`transition-all duration-700 ease-out ${className} ${
+            shouldAnimate ? 'opacity-0' : 'opacity-100'
+        }`}
+        style={{
+            animation: shouldAnimate ? `fadeIn 0.7s ease-out ${delay}ms forwards` : 'none'
+        }}
+    >
+        {children}
+    </div>
+);
+
+const StaggerItem = ({ children, index, className = "", shouldAnimate }) => (
+    <div 
+        className={`transform translate-y-6 transition-all duration-500 ease-out ${className} ${
+            shouldAnimate ? 'opacity-0' : 'opacity-100 translate-y-0'
+        }`}
+        style={{
+            animation: shouldAnimate ? `staggerUp 0.5s ease-out ${index * 100}ms forwards` : 'none'
+        }}
+    >
+        {children}
+    </div>
+);
 
 
-        {/* Main Description */}
-        <div className="space-y-6 mt-10 md:grid md:grid-cols-2 md:max-w-xl md:ml-0 md:mr-auto">
-        <p className="info-text text-left sm:text-left text-2xl md:absolute md:bottom-14
-               absolute 
-               max-sm:top-10 max-sm:text-xs
-               lg:bottom-20 lg:top-auto lg-text-4xl
-               lg:max-w-lg md:max-w-sm">
-    I'm Joshua, a passionate web developer creating responsive websites
-    and building applications with innovative designs. I'm a starter
-    developer with savvy skills in front-end web development, ensuring
-    satisfactory projects for clients.
-  </p>
-  <p className="absolute top-80 max-sm:top-[400px] max-sm:right-[0px] mt-10 lg:max-w-lg md:max-w-sm info-text text-center sm:text-left max-sm:text-xs">
-    Our dedication to detail <span className="hidden max-sm:inline"><br /></span>
-    and excellence ensures<span className="hidden max-sm:inline"><br /></span> your satisfaction.
-  </p>
-</div>
+// CSS Animations (Walang pinakialaman dito)
+const animationStyles = `
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
-      </div>
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
 
-      {/* Right Section (Image & Facebook Link) */}
-      <div className="relative flex-1 flex justify-center items-center z-10">
-        <img
-          src={me}  
-          alt="About Me"
-          width={500}
-          height={400}
-          className="max-w-full object-contain h-[500px] md:h-[600px] md:top-20 md:relative md:left-40 lg:h-[700px] relative bottom-30 max-sm:relative max-sm:left-20 max-sm:pt-10 "
-        />
+@keyframes staggerUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
-        {/* Rotated Facebook Link (Fixed for Small Screens) */}
-        <p
-          className="absolute -right-40 bottom-40 max-sm:relative max-sm:left-5 max-sm:mt-4 lg:max-w-lg max-sm:text-xs max-sm:bottom-10 info-text text-center"
-          style={{
-            transform: "rotate(-90deg)",
-            whiteSpace: "nowrap",
-          }}
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes expandWidthShort {
+    from {
+        width: 0;
+    }
+    to {
+        width: 6rem;
+    }
+}
+
+@keyframes expandWidthLong {
+    from {
+        width: 0;
+    }
+    to {
+        width: 12rem;
+    }
+}
+
+.floating {
+    animation: float 3s ease-in-out infinite;
+}
+
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s ease-out;
+}
+
+.animate-on-scroll.animated {
+    opacity: 1;
+    transform: translateY(0);
+}
+`;
+
+
+const TeamSection = () => {
+    const sectionRef = useRef(null);
+    const [shouldAnimate, setShouldAnimate] = useState(true);
+    const [isInView, setIsInView] = useState(false);
+
+    // Add animation styles to document
+    useEffect(() => {
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = animationStyles;
+        document.head.appendChild(styleSheet);
+
+        return () => {
+            document.head.removeChild(styleSheet);
+        };
+    }, []);
+
+    // Reset animations when section comes into view
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setIsInView(true);
+                    // Reset animations every time section comes into view
+                    setShouldAnimate(true);
+                    
+                    // Reset animations after they complete to allow re-triggering
+                    const timer = setTimeout(() => {
+                        setShouldAnimate(false);
+                    }, 2000); // Wait for all animations to complete
+                    
+                    return () => clearTimeout(timer);
+                } else {
+                    setIsInView(false);
+                }
+            },
+            { 
+                threshold: 0.3,
+                rootMargin: '-50px 0px -50px 0px' // Trigger when 50px into view
+            }
+        );
+
+        if (sectionRef.current) {
+            observer.observe(sectionRef.current);
+        }
+
+        return () => {
+            if (sectionRef.current) {
+                observer.unobserve(sectionRef.current);
+            }
+        };
+    }, []);
+
+    // Additional: Reset animations when URL hash changes to #about
+    useEffect(() => {
+        const handleHashChange = () => {
+            if (window.location.hash === '#about') {
+                // Small delay to ensure section is in view
+                setTimeout(() => {
+                    setShouldAnimate(true);
+                    setTimeout(() => setShouldAnimate(false), 2000);
+                }, 100);
+            }
+        };
+
+        window.addEventListener('hashchange', handleHashChange);
+        return () => window.removeEventListener('hashchange', handleHashChange);
+    }, []);
+
+    // Additional: Reset animations on page load if already at #about
+    useEffect(() => {
+        if (window.location.hash === '#about') {
+            const timer = setTimeout(() => {
+                setShouldAnimate(true);
+                setTimeout(() => setShouldAnimate(false), 2000);
+            }, 500);
+            return () => clearTimeout(timer);
+        }
+    }, []);
+
+    const TeamCard = ({ member, index }) => (
+        <StaggerItem 
+            index={index} 
+            className="w-1/2 md:w-1/3 p-2" 
+            shouldAnimate={shouldAnimate && isInView}
         >
-          <span className="sm:inline hidden">www.facebook.com/Shua.meredores.16</span>
-          <span className="sm:hidden">www.facebook.com/Shua.meredores.16</span>
-        </p>
-      </div>
-    </section>
-  );
+            <div className="bg-white rounded-xl shadow-lg p-3 sm:p-4 text-center border border-gray-100 hover:shadow-xl transition-all duration-500 ease-out transform hover:-translate-y-2 hover:scale-105 group">
+                {/* Image Container with Fallback */}
+                <div className="relative mb-3">
+                    {/* Dito na-fix ang image source, dahil ang member.imgSrc ay imported variable na */}
+                    <img 
+                        src={member.imgSrc} 
+                        alt={member.name}
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-full mx-auto object-cover border-2 border-emerald-500 group-hover:border-emerald-600 transition-all duration-300 floating"
+                        onError={(e) => {
+                            e.target.style.display = 'none';
+                            const fallback = e.target.nextSibling;
+                            if (fallback) fallback.style.display = 'flex';
+                        }}
+                    />
+                    {/* Fallback Avatar */}
+                    <div 
+                        className="hidden w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-emerald-500 to-green-600 border-2 border-emerald-600 items-center justify-center text-white font-bold text-lg mx-auto floating"
+                        style={{ display: 'none' }}
+                    >
+                        {member.name.charAt(0)}
+                    </div>
+                </div>
+                
+                <h6 className="text-base font-bold text-gray-800 uppercase mb-0.5 transition-colors duration-300 group-hover:text-emerald-700">
+                    {member.name}
+                </h6>
+                <p className="text-xs text-gray-500 mb-0 transition-colors duration-300 group-hover:text-gray-700">
+                    {member.role}
+                </p>
+            </div>
+        </StaggerItem>
+    );
+
+    return (
+        <section id="about" ref={sectionRef} className="w-full py-16 bg-green-900 bg-opacity-90">
+            {/* Tinanggal ang <style> tag dito, dahil inilipat na sa useEffect sa itaas */}
+            
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Title Section */}
+                <SlideUp delay={200} shouldAnimate={shouldAnimate && isInView}>
+                    <h2 className="text-4xl font-extrabold text-white text-center mb-4">
+                        Our Development Team
+                    </h2>
+                </SlideUp>
+                
+                <div className="flex flex-col items-center pb-7"> 
+                    {/* First Line */}
+                    <div 
+                        className="border-b-2 border-white mb-1.5"
+                        style={{ 
+                            width: shouldAnimate && isInView ? '0' : '6rem',
+                            animation: shouldAnimate && isInView ? 'expandWidthShort 0.8s ease-out 400ms forwards' : 'none'
+                        }}
+                    ></div> 
+                    
+                    {/* Second Line */}
+                    <div 
+                        className="border-b-2 border-white"
+                        style={{ 
+                            width: shouldAnimate && isInView ? '0' : '12rem',
+                            animation: shouldAnimate && isInView ? 'expandWidthLong 0.8s ease-out 600ms forwards' : 'none'
+                        }}
+                    ></div> 
+                </div>
+                
+                {/* Developer Team */}
+                <div className="mb-12">
+                    <FadeIn delay={600} shouldAnimate={shouldAnimate && isInView}>
+                        <h3 className="text-2xl font-bold text-white text-center mb-8">
+                            Development Team
+                        </h3>
+                    </FadeIn>
+                    
+                    <div className="flex flex-wrap justify-center -m-2 max-w-4xl mx-auto">
+                        {teamMembers
+                            .filter(member => member.group === 'dev')
+                            .map((member, index) => (
+                                <TeamCard key={index} member={member} index={index} />
+                            ))}
+                    </div>
+                </div>
+
+                {/* Research Team */}
+                <div>
+                    <FadeIn delay={800} shouldAnimate={shouldAnimate && isInView}>
+                        <h3 className="text-2xl font-bold text-white text-center mb-8">
+                            Research Team
+                        </h3>
+                    </FadeIn>
+                    
+                    <div className="flex flex-wrap justify-center -m-2 max-w-4xl mx-auto">
+                        {teamMembers
+                            .filter(member => member.group === 'research')
+                            .map((member, index) => (
+                                <TeamCard 
+                                    key={index} 
+                                    member={member} 
+                                    index={index + teamMembers.filter(m => m.group === 'dev').length} 
+                                />
+                            ))}
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
 };
 
-export default About;
+export default TeamSection;

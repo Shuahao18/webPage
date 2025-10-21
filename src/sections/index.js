@@ -1,16 +1,17 @@
-import Hero from "./Hero";
-import About from "./about";
+import Posting from "./Home";
+import Officials from "./Officials";
 import Skills from "./Skills";
-
-import Service from "./service";
+import About from "./About"
+// import Service from "./Service";
 import Project from "./Project";
 import Contact from "./Contact";
 
 export {
-  Hero,
   About,
+  Posting,
   Skills,
-  Service,
+  // Service,
   Project,
   Contact,
+  Officials
 };

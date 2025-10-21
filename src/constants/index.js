@@ -4,11 +4,10 @@ import { bigShoe1, bigShoe2, bigShoe3, customer2,sql, php, react, java, html, cs
 
 export const navLinks = [
     { href: "#home", label: "Home" },
-    { href: "#about-us", label: "About" },
-    { href: "#skills", label: "skills" },
-
-    { href: "#project", label: "Project" },
-    { href: "#contact-us", label: "Contact" },
+    { href: "#about", label: "About" },
+    { href: "#officials", label: "Official" },
+    { href: "#links", label: "Link" },
+    { href: "#contact", label: "Contact" },
 ];
 
 export const shoes = [

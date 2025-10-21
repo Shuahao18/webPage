@@ -22,12 +22,13 @@ export default {
 
       },
       colors: {
-        primary: '#18191A',
+        primary: '#125648',
         secondary: '#282A2C',
         tertiary: '#736E6E',
         text: '#D9D9D9',
         seText: '#4C494A',
         coralY: '#FFA601',
+        mad: '#5E5E36',
 
         "coral-yellow": "#D7A118",
         "slate-gray": "#6D6D6D",

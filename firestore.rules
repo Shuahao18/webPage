@@ -1,0 +1,226 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ---------------- Helper Functions ---------------- */
+    function isLoggedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admin/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admin/$(request.auth.uid)).data.role == "Admin";
+    }
+    
+      /* ---------------- Admin ---------------- */
+    match /admin/{adminId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin() && adminId == request.auth.uid;
+    }
+
+
+    function isUpdatingOnlyAllowedFields() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'commentsCount',
+        'reactsCount'
+      ]);
+    }
+
+  
+    /* ---------------- Members ---------------- */
+    match /members/{memberId} {
+      function isPrivileged() {
+        return get(/databases/$(database)/documents/members/$(request.auth.uid)).data.role
+          in ['Admin', 'Officer'];
+      }
+
+      allow create, update, delete: if isAdmin();
+      allow create: if isLoggedIn() && request.auth.uid == memberId;
+      allow get: if isAdmin()
+        || (isLoggedIn()
+        && request.auth.uid == memberId
+        && resource.data.status != "removed");
+      allow list: if isLoggedIn();
+      allow update: if isPrivileged()
+        || (isLoggedIn()
+        && request.auth.uid == memberId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["name"]));
+    }
+
+    /* ---------------- Posts (Announcements) ---------------- */
+    match /posts/{postId} {
+      allow read: if isLoggedIn();
+      allow create: if isAdmin();
+      allow update: if isAdmin()
+        || (isLoggedIn() && request.auth.uid == resource.data.userId)
+        || (isLoggedIn() && isUpdatingOnlyAllowedFields());
+      allow delete: if isAdmin()
+        || (isLoggedIn() && request.auth.uid == resource.data.userId);
+
+      match /comments/{commentId} {
+        allow create: if isLoggedIn()
+          && request.resource.data.userId == request.auth.uid;
+        allow read: if isLoggedIn();
+        allow update, delete: if isAdmin()
+          || (isLoggedIn() && request.auth.uid == resource.data.userId);
+      }
+
+      match /reacts/{reactId} {
+        allow read: if isLoggedIn();
+        allow create: if isLoggedIn()
+          && request.resource.data.userId == request.auth.uid;
+        allow update, delete: if isLoggedIn()
+          && resource.data.userId == request.auth.uid;
+      }
+    }
+
+    /* ---------------- Announcements (Legacy) ---------------- */
+    match /announcements/{announcementId} {
+      allow read: if isLoggedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /* ---------------- Events ---------------- */
+    match /events/{eventId} {
+      allow read: if isLoggedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /* ---------------- Complaints ---------------- */
+    match /complaints/{complaintId} {
+      allow create: if isLoggedIn()
+        && request.resource.data.userId == request.auth.uid;
+      allow get, list: if isLoggedIn()
+        && (isAdmin() || resource.data.userId == request.auth.uid);
+      allow update: if isLoggedIn()
+        && (isAdmin()
+        || (request.auth.uid == resource.data.userId
+        && resource.data.status == "pending"));
+      allow delete: if false;
+    }
+    
+     match /complaints/{document} {
+      allow read, write: if request.auth != null;
+    }
+    
+
+    /* ---------------- Contributions ---------------- */
+  match /contributions/{contributionId} {
+      allow read, write: if isLoggedIn();
+    }
+
+    /* ---------------- Elections ---------------- */
+    match /elections/{electionId} {
+      allow read: if isLoggedIn();
+      allow create, update, delete: if isAdmin();
+
+      match /candidates/{candidateId} {
+        allow read: if isLoggedIn();
+        allow create, update, delete: if isAdmin();
+      }
+    }
+
+    /* ---------------- Voters ---------------- */
+    match /voters/{voterId} {
+      allow read: if isLoggedIn();
+      allow create, update: if isAdmin();
+    }
+
+    /* ---------------- Votes ---------------- */
+    match /votes/{voteId} {
+      allow create, read: if isLoggedIn();
+      allow delete: if isLoggedIn()
+        && request.auth.uid == resource.data.voterId;
+      allow update: if false;
+    }
+
+    /* ---------------- Elected Officials ---------------- */
+    match /elected_officials/{officialId} {
+      allow read: if isLoggedIn();
+      allow write: if isAdmin();
+    }
+
+    /* ---------------- Admin Documents ---------------- */
+    match /admin_docs/{docId} {
+      allow create, read, delete: if isLoggedIn();
+    }
+
+    /* ---------------- Folders and Files ---------------- */
+    match /folders/{folderId} {
+      allow create, read, delete: if isLoggedIn();
+
+      match /files/{fileId} {
+        allow create, read, delete: if isLoggedIn();
+      }
+    }
+
+    /* ---------------- Committees ---------------- */
+    match /executive_officers/{docId} {
+      allow read: if isLoggedIn();
+      allow write: if isAdmin();
+    }
+
+    match /committee_officers/{document} {
+      allow read: if isLoggedIn();
+      allow write: if isAdmin();
+    }
+
+    /* ---------------- Expenses ---------------- */
+    match /expenses/{expenseId} {
+      allow read: if isLoggedIn();
+      allow write: if isAdmin();
+    }
+
+    /* ---------------- Password Resets ---------------- */
+    match /passwordResets/{docId} {
+      allow read, write: if true;
+    }
+
+    /* ---------------- Catch-all ---------------- */
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+        /* ---------------- web fetch ---------------- */
+
+     match /posts/{document} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    match /elected_officials/{document} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    match /board_of_directors/{document} {
+		  allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+      match /executive_officers/{document} {
+      allow read: if true;
+      allow write: if request.auth != null;
+      
+    }
+    match /committee_officers/{document} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    
+    match /admin/{document} {
+      allow read, write: if request.auth != null;
+    }
+    
+    
+    match /committee_members/{document} {
+      // 🎯 THIS IS THE CRITICAL RULE YOU NEED TO ADD/CORRECT
+      allow read: if true; 
+    }
+    
+     match /admin/{userId} {
+      allow read, write: if request.auth != null 
+        && request.auth.uid == userId;
+    }
+  }
+}
